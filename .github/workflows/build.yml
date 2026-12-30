@@ -1,0 +1,30 @@
+name: Build iPhone IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Compile for physical iPhone
+        run: |
+          xcodebuild -project NeoPulse.xcodeproj -scheme NeoPulse -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p output/Payload
+          cp -R build/Build/Products/Release-iphoneos/NeoPulse.app output/Payload/
+          cd output
+          zip -qr NeoPulse.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NeoPulse-IPA
+          path: output/NeoPulse.ipa
+          if-no-files-found: error
