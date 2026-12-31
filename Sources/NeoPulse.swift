@@ -119,7 +119,7 @@ enum Scheduler {
         guard await permission() else { return }
         let item = task ?? TaskItem(title: "Band connection test", note: "Neo Pulse is working!", icon: "🔔")
         do {
-            try await center.add(UNNotificationRequest(identifier: "manual-test", content: Scheduler.content(item, data), trigger: UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)))
+            try await center.add(UNNotificationRequest(identifier: UUID().uuidString, content: Scheduler.content(item, data), trigger: UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)))
             status = "Test in 5 seconds. Lock your iPhone now."
         } catch { status = error.localizedDescription }
     }
